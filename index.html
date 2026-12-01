@@ -334,6 +334,9 @@ details.dt[open]>summary{color:var(--fg)}
 .wtcol .wtb.plus{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .glass{width:84px;height:118px;color:var(--mute)}
 .winfo .big{font-size:34px}
+.snw{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.snw .chips{margin-top:8px}
+.chip.half{border-style:dashed;border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--s1));color:var(--fg)}
 .glowfx{position:fixed;inset:0;pointer-events:none;z-index:70;opacity:0;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--accent) 55%,transparent),transparent 62%);animation:glw 2s ease-out}
 @keyframes glw{0%{opacity:0;transform:scale(.6)}30%{opacity:.9}100%{opacity:0;transform:scale(1.4)}}
 .fmov{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px}
@@ -713,14 +716,14 @@ function dayStats(k){
   S.habits.forEach(function(h){if(h.prayer&&D['h:'+h.id]){prayers++;if(D['h:'+h.id]===2)mosque++}});
   it.blocks.forEach(function(b){if(b.cat==='study'&&D['b:'+b.id])study++});
   var ph=(L&&L.phone!==''&&L.phone!=null)?+L.phone:null;
-  return {logged:!!(L&&pr.done>0),pct:pr.pct,prayers:prayers,mosque:mosque,study:study+((L&&L.sess)||0)+S.entries.filter(function(e){return e.type==='study'&&e.date===k&&!e.timer}).length,phone:ph,pc:pr.cD,pt:pr.cT};
+  return {logged:!!(L&&pr.done>0),pct:pr.pct,prayers:prayers,mosque:mosque,sunan:sunanCount(L),study:study+((L&&L.sess)||0)+S.entries.filter(function(e){return e.type==='study'&&e.date===k&&!e.timer}).length,phone:ph,pc:pr.cD,pt:pr.cT};
 }
 function weekAgg(ws,n){
-  var o={logged:0,prayers:0,mosque:0,study:0,phoneSum:0,phoneN:0,coreDays:0},sum=0,i,s;
+  var o={logged:0,prayers:0,mosque:0,sunan:0,study:0,phoneSum:0,phoneN:0,coreDays:0},sum=0,i,s;
   for(i=0;i<n;i++){
     s=dayStats(key(addDays(ws,i)));
     if(s.logged){o.logged++;sum+=s.pct;if(s.pt&&s.pc===s.pt)o.coreDays++}
-    o.prayers+=s.prayers;o.mosque+=s.mosque;o.study+=s.study;
+    o.prayers+=s.prayers;o.mosque+=s.mosque;o.sunan+=s.sunan;o.study+=s.study;
     if(s.phone!=null){o.phoneSum+=s.phone;o.phoneN++}
   }
   o.pct=o.logged?Math.round(sum/o.logged):null;
@@ -761,8 +764,8 @@ function renderProgress(){
   var wRead=(wa.pct==null&&wb.pct==null)?'لسه مفيش بيانات كفاية للأسبوع.':
     (wa.pct==null?'الأسبوع لسه في أوله.':wb.pct==null?'ده أول أسبوع تسجله. كمّل.':wa.pct>wb.pct?'أسبوعك أحسن من الماضي بـ '+(wa.pct-wb.pct)+' نقطة.':wa.pct<wb.pct?'أسبوعك أقل بـ '+(wb.pct-wa.pct)+' نقطة. ابدأ صغير وارجع تدريجيًا.':'مستواك ثابت زي الأسبوع الماضي.');
   var h='<div class="wrap">'+head('التقدّم','<div class="muted small">مقارنة اليوم والأسبوع</div>');
-  h+=cmpCard('اليوم وأمس','اليوم','أمس',[['الإنجاز',a.logged?a.pct:null,b.logged?b.pct:null,false,'%'],['الصلوات (من 5)',a.prayers,b.prayers,false,''],['منها في المسجد',a.mosque,b.mosque,false,''],['المذاكرة (جلسات)',a.study,b.study,false,''],['الموبايل (ساعات)',a.phone,b.phone,true,'']],dRead);
-  h+=cmpCard('هذا الأسبوع والماضي','الحالي','الماضي',[['متوسط الإنجاز',wa.pct,wb.pct,false,'%'],['الصلوات',wa.prayers,wb.prayers,false,''],['منها في المسجد',wa.mosque,wb.mosque,false,''],['المذاكرة (جلسات)',wa.study,wb.study,false,''],['أيام الحد الأدنى',wa.coreDays,wb.coreDays,false,''],['الموبايل (متوسط س)',wa.phone,wb.phone,true,'']],wRead+'<div class="muted small" style="margin-top:4px">المقارنة بنفس عدد الأيام من بداية الأسبوع (السبت).</div>');
+  h+=cmpCard('اليوم وأمس','اليوم','أمس',[['الإنجاز',a.logged?a.pct:null,b.logged?b.pct:null,false,'%'],['الصلوات (من 5)',a.prayers,b.prayers,false,''],['منها في المسجد',a.mosque,b.mosque,false,''],['السنن الرواتب (من 5)',a.sunan,b.sunan,false,''],['المذاكرة (جلسات)',a.study,b.study,false,''],['الموبايل (ساعات)',a.phone,b.phone,true,'']],dRead);
+  h+=cmpCard('هذا الأسبوع والماضي','الحالي','الماضي',[['متوسط الإنجاز',wa.pct,wb.pct,false,'%'],['الصلوات',wa.prayers,wb.prayers,false,''],['منها في المسجد',wa.mosque,wb.mosque,false,''],['السنن الرواتب',wa.sunan,wb.sunan,false,''],['المذاكرة (جلسات)',wa.study,wb.study,false,''],['أيام الحد الأدنى',wa.coreDays,wb.coreDays,false,''],['الموبايل (متوسط س)',wa.phone,wb.phone,true,'']],wRead+'<div class="muted small" style="margin-top:4px">المقارنة بنفس عدد الأيام من بداية الأسبوع (السبت).</div>');
   h+=streakCardHtml();
   h+=insightsHtml();
   h+=studyStatsHtml();
@@ -1096,6 +1099,7 @@ function eodHtml(k,isT){
   if(!pr.done&&!es.length&&L.phone==null)return '';
   var line=pr.pct>=70?'يوم قوي. الحمد لله، كمّل بنفس الهدوء.':pr.pct>=40?'يوم كويس. اللي اتعمل أحسن من لا شيء.':'يوم تقيل، وده طبيعي. بكرة ابدأ بالأساسيات بس.';
   var li=['الصلوات: '+ds.prayers+' من 5'+(ds.mosque?' (منها '+ds.mosque+' في المسجد)':'')];
+  if(ds.sunan>0)li.push('السنن الرواتب: '+ds.sunan+' من 5');
   var st=es.filter(function(e){return e.type==='study'}).map(function(e){return (byId(S.courses,e.ref)||{}).name}).filter(Boolean);
   if(st.length)li.push('مذاكرة: '+st.join('، '));
   var oc=es.filter(function(e){return e.type==='oc'}).map(function(e){return ((byId(S.oc,e.ref)||{}).name||'')+(e.title?' ('+e.title+')':'')});
@@ -1340,10 +1344,10 @@ function confettiFx(n){
     setTimeout(function(){try{c.remove()}catch(e){}},2600);
   }catch(e){}
 }
-function tickFx(tk){
+function tickFx(tk,kind0){
   var now=Date.now();if(now-fxLast<500)return;fxLast=now;
-  var kind='other';
-  if(tk.indexOf('h:')===0){var hb=byId(S.habits,tk.slice(2))||{};kind=(hb.prayer||hb.group==='الصلوات'||hb.group==='الأوراد والأذكار')?'worship':hb.group==='العلم والتعلم'?'study':'other'}
+  var kind=kind0||'other';
+  if(kind0){}else if(tk.indexOf('h:')===0){var hb=byId(S.habits,tk.slice(2))||{};kind=(hb.prayer||hb.group==='الصلوات'||hb.group==='الأوراد والأذكار')?'worship':hb.group==='العلم والتعلم'?'study':'other'}
   else if(tk.indexOf('b:')===0){var bb=byId(S.blocks,tk.slice(2))||{};kind=bb.cat==='worship'?'worship':bb.cat==='study'?'study':'other'}
   var l=FXM[kind],m=l[Math.floor(Math.random()*l.length)];if(m===fxMsg)m=l[(l.indexOf(m)+1)%l.length];fxMsg=m;
   var old=document.querySelector('.toast.fx');if(old)old.remove();
@@ -1356,6 +1360,15 @@ function waterHtml(k){
     '<div class="wtcol"><button class="wtb plus" data-act="cnt" data-id="water" data-n="1" aria-label="كوب ماء زيادة">+</button>'+
     '<svg class="glass" viewBox="0 0 100 140" aria-hidden="true"><defs><clipPath id="gcl"><path d="M16 8H84L76 128Q75 134 68 134H32Q25 134 24 128Z"/></clipPath></defs><g clip-path="url(#gcl)"><rect x="0" y="0" width="100" height="140" fill="var(--s2)"/><rect x="0" y="'+(134-hh)+'" width="100" height="'+hh+'" fill="var(--accent)" opacity=".85"/>'+(hh>6?'<ellipse cx="50" cy="'+(134-hh)+'" rx="40" ry="3" fill="#fff" opacity=".25"/>':'')+'</g><path d="M16 8H84L76 128Q75 134 68 134H32Q25 134 24 128Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>'+
     '<button class="wtb" data-act="cnt" data-id="water" data-n="-1" aria-label="كوب ماء نقص">−</button></div></div></div>';
+}
+
+var SUNAN=[['fajr','سنة الفجر (2)'],['dhuhr_b','قبل الظهر (4)'],['dhuhr_a','بعد الظهر (2)'],['maghrib','بعد المغرب (2)'],['isha','بعد العشاء (2)']];
+function sunanCount(L){var n=0,sn=(L&&L.sn)||{};SUNAN.forEach(function(x){var v=sn[x[0]];if(v===1)n+=1;else if(v===2)n+=0.5});return n}
+function sunanHtml(k){
+  var L=getLog(k,false)||{},sn=L.sn||{},c=sunanCount(L);
+  return '<div class="snw"><div class="card-head" style="margin-bottom:0"><span class="lbl">السنن الرواتب</span><span class="gcount num">'+c+' / 5</span></div><div class="chips">'+
+    SUNAN.map(function(x){var v=sn[x[0]]||0;return '<button type="button" class="chip'+(v===1?' on':v===2?' half':'')+'" data-act="sn" data-id="'+x[0]+'" aria-pressed="'+(v>0)+'">'+x[1]+(v===2?' · جزء':'')+'</button>'}).join('')+
+    '</div><div class="muted small" style="margin-top:6px">اضغط مرة: كاملة. مرتين: جزء منها. ثلاث: مسح.</div></div>';
 }
 /* ---------- renderers ---------- */
 function head(title,sub,extra){
@@ -1455,7 +1468,9 @@ function renderToday(){
         (x.virtual?'<span class="htitle">':'<button class="htitle" data-act="edit-habit" data-id="'+x.id+'">')+esc(x.title)+(x.prayer?' <span class="muted small num">'+f12(ptime(k,x.prayer))+'</span>':'')+(x.virtual?'</span>':'</button>')+
         (x.prayer&&on?'<button class="pst" data-act="pstate" data-id="'+x.id+'">'+PST[on===2?2:on===3?3:1]+'</button>':'')+(x.core?'<span class="core">أساسي</span>':'')+'</div>';
     });
-    h+='</div></div>';
+    h+='</div>';
+    if(g===GROUPS[0]&&getEnergy(k)!=='low')h+=sunanHtml(k);
+    h+='</div>';
   });
   // phone + note
   h+='<div class="card"><div class="card-head"><h2>الموبايل وملاحظة اليوم</h2></div><div class="grid2">'+
@@ -1719,6 +1734,7 @@ var clickH=function(ev){
       if(on0&&tk0.indexOf('h:')===0){var lt0=logTypeForHabit(byId(S.habits,tk0.slice(2)));if(lt0)logSheet(lt0,{date:td0||S.view.date,skip:1})}
       if(on0&&tk0.indexOf('b:')===0){var lb0=logTypeForBlock(byId(S.blocks,tk0.slice(2)));if(lb0)logSheet(lb0,{date:td0||S.view.date,skip:1})}
       return}
+    case 'sn':{var Ls=getLog(S.view.date,true);if(!Ls.sn)Ls.sn={};var vs=Ls.sn[id]||0;vs=vs>=2?0:vs+1;if(vs)Ls.sn[id]=vs;else delete Ls.sn[id];buzz();save();render();if(vs===1)tickFx('h:sn','worship');return}
     case 'pstate':prayerSheet(id,S.view.date);return;
     case 'pset':{var Lp=getLog(t.getAttribute('data-date'),true);Lp.d['h:'+id]=+t.getAttribute('data-v');buzz();save();closeSheet();render();return}
     case 'qpfav':{var fi2=S.favQ.indexOf(id);if(fi2>-1)S.favQ.splice(fi2,1);else S.favQ.push(id);buzz();save();t.textContent=fi2>-1?'أضفها للمفضلة':'في المفضلة ✓';render();return}
